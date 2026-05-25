@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário: Domicílio da Pessoa Natural - Prof. Adriano Március</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Mono&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+--azul: #1a3a6e; --azul2: #2563eb; --azul3: #3b82f6; --ouro: #c9a84c; --ouro2: #f0c96a;
+--bg: #0d1b2a; --bg2: #112240; --card: rgba(255,255,255,0.05);
+--txt: #e8edf5; --txt2: #9db4cc; --verde: #22c55e; --verm: #ef4444;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--txt); height: 100vh; overflow: hidden; cursor: none; }
+
+#cursor { width: 14px; height: 14px; border: 2px solid var(--ouro); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transition: transform .1s ease; mix-blend-mode: difference; }
+#cursor.big { transform: scale(3); opacity: .5; }
+#progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--ouro), var(--azul3)); transition: width .4s ease; z-index: 100; width: 0%; }
+
+.slide { display: none; position: absolute; inset: 0; flex-direction: column; justify-content: center; align-items: center; padding: 40px 60px; animation: slideIn .45s cubic-bezier(.22,1,.36,1); }
+.slide.active { display: flex; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+.slide.capa { background: linear-gradient(145deg, #0a1628 0%, #112240 50%, #0d1b2a 100%); }
+.slide.pratica { background: linear-gradient(145deg, #0a1a0e, #0d1b2a); }
+
+.capa-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; position: relative; z-index: 1; text-align: center; }
+.badge { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 4px; color: var(--ouro); text-transform: uppercase; border: 1px solid rgba(201,168,76,.4); padding: 6px 18px; border-radius: 40px; }
+.capa-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 4vw, 55px); font-weight: 900; line-height: 1.1; background: linear-gradient(135deg, #ffffff 30%, var(--ouro2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.capa-sub { font-size: 16px; color: var(--txt2); letter-spacing: 5px; text-transform: uppercase;}
+.author { font-size: 15px; color: var(--ouro); font-weight: 600; margin-top: 4px; }
+
+.slide-header { position: relative; z-index: 1; text-align: center; margin-bottom: 20px; width: 100%; }
+.slide-num { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--ouro); text-transform: uppercase; margin-bottom: 8px; }
+.slide-title { font-family: 'Playfair Display', serif; font-size: clamp(20px, 3vw, 28px); font-weight: 700; color: #fff; line-height: 1.2; }
+.title-line { width: 60px; height: 3px; background: linear-gradient(90deg, var(--ouro), var(--azul3)); margin: 10px auto 0; border-radius: 2px; }
+
+.questao-box { background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.25); border-radius: 16px; padding: 22px 26px; width: 100%; max-width: 850px; position: relative; z-index: 1; }
+.q-enunciado { font-size: 16px; line-height: 1.6; color: var(--txt); margin-bottom: 15px; font-weight: 500; }
+.q-opcoes { display: flex; flex-direction: column; gap: 8px; }
+.q-opcao { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--txt2); transition: all 0.2s ease; text-align: left; }
+.q-opcao:hover { background: rgba(255,255,255,0.1); border-color: var(--azul3); color: #fff; }
+.q-opcao.certa { background: rgba(34,197,94,0.15); border-color: var(--verde); color: var(--verde); }
+.q-opcao.errada { background: rgba(239,68,68,0.12); border-color: var(--verm); color: var(--verm); }
+.q-feedback { margin-top: 12px; padding: 12px 16px; border-radius: 8px; font-size: 13.5px; display: none; line-height: 1.4; }
+.q-feedback.certa { background: rgba(34,197,94,0.12); color: #86efac; display: block; }
+.q-feedback.errada { background: rgba(239,68,68,0.10); color: #fca5a5; display: block; }
+
+#nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 200; background: rgba(13,27,42,0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 50px; padding: 8px 18px; }
+.nav-btn { background: none; border: 1px solid rgba(255,255,255,0.2); color: var(--txt2); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 16px;}
+.nav-btn:hover { background: var(--ouro); color: #000; border-color: var(--ouro); }
+#slide-counter { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--txt2); min-width: 80px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="progress-bar"></div>
+
+<div class="slide capa active">
+    <div class="capa-inner">
+        <div class="badge">Avaliação Interativa</div>
+        <div class="capa-title">O Domicílio da<br>Pessoa Natural</div>
+        <div class="capa-sub">Arts. 70 a 78 do Código Civil</div>
+        <div class="author">Prof. Adriano Március de Souza | MAGSUL</div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 01</div><div class="slide-title">Conceito e Elementos</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">De acordo com a literalidade do artigo 70 do Código Civil brasileiro, qual constitui o critério principal para a definição jurídica do domicílio da pessoa natural?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O patrimônio econômico serve para fixação de competência em outros ramos, mas não define o domicílio geral (salvo se lá também residir).')">A) O local onde a pessoa possui a maior parte dos seus bens imóveis e investimentos.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Perfeito! Exige-se a conjunção do elemento objetivo (residência) com o elemento subjetivo (ânimo definitivo).')">B) O lugar onde ela estabelece a sua residência com ânimo definitivo.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O local de nascimento fixa a naturalidade, não se confundindo com o domicílio voluntário.')">C) O município em que o indivíduo nasceu e detém seus assentos de estado civil.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 02</div><div class="slide-title">Pluralidade Domiciliar</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Na hipótese de uma pessoa natural possuir diversas residências, onde alternadamente estabeleça morada e viva, o que o ordenamento jurídico civil considerará como seu domicílio?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! O artigo 71 adota expressamente a Teoria da Pluralidade Domiciliar. Qualquer uma das residências servirá como domicílio.')">A) Qualquer uma das residências, preenchendo o conceito legal da pluralidade domiciliar.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O domicílio fiscal possui regramento próprio e não anula a pluralidade cível.')">B) Apenas aquela que for declarada como principal perante a Receita Federal.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A ordem cronológica de aquisição patrimonial não influencia a fixação do domicílio habitual.')">C) Unicamente o primeiro imóvel adquirido sob o critério cronológico pelo sujeito.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 03</div><div class="slide-title">O Domicílio Ocasional</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Tratando-se de pessoa natural que não possua residência habitual (como andarilhos, artistas de circo e ciganos nômades), qual será a solução dada pela lei para fixar seu domicílio?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Distrito Federal só é foro subsidiário nas hipóteses do agente diplomático no estrangeiro (Art. 77).')">A) O Distrito Federal, por critérios de exclusão e centralidade administrativa.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! Consagra-se o conceito de domicílio aparente ou ocasional (art. 73) para proteger terceiros. O domicílio é onde ela for encontrada.')">B) O lugar onde a pessoa for efetivamente encontrada.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A lei não exige prazo de noventa dias para a aplicação dessa regra de exceção.')">C) O último endereço em que o indivíduo permaneceu por mais de noventa dias.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 04</div><div class="slide-title">Domicílio Profissional</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Como se conceitua o domicílio profissional ou especial da pessoa natural à luz do artigo 72 do Código Civil?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O domicílio profissional não atrai questões de cunho familiar ou cível alheias ao trabalho.')">A) É o local de trabalho da pessoa, válido como domicílio geral para todas as esferas de sua vida.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Perfeito! A lei limita a eficácia do domicílio profissional exclusivamente às obrigações decorrentes do próprio labor/profissão.')">B) É o lugar onde a pessoa exerce sua profissão, valendo como domicílio EXCLUSIVAMENTE para as relações que a esta corresponderem.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. As filiais constituem o domicílio da própria pessoa jurídica (empresa), e não da pessoa natural de seus operários.')">C) O local onde se situam as filiais da corporação empresarial em que o trabalhador presta serviços.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 05</div><div class="slide-title">A Mudança (Factum + Animus)</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Como opera-se, formal e materialmente, a mudança de domicílio voluntário, segundo os parâmetros do artigo 74 do Diploma Civil?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Estes são atos administrativos e eleitorais, não sendo requisitos de validade para a mudança civil.')">A) Mediante a transferência obrigatória do título de eleitor e certidão do CPF.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! A mutação domiciliar demanda a transferência fática da habitação somada à intenção deliberada de mudar (Factum + Animus).')">B) Pela mudança real da residência, aliada à intenção manifesta de o mudar.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A manifestação pode ser tácita e não exige obrigatoriamente escritura pública.')">C) Exclusivamente por meio de lavratura de escritura pública de declaração em Tabelionato.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 06</div><div class="slide-title">Prova da Intenção</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Se a intenção de mudar de domicílio não constar de declaração expressa às municipalidades de origem e destino, por quais meios poderá ser demonstrada?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Direito Civil admite a liberdade das formas, aceitando a comprovação por atos circunstancias.')">A) O ato será tido por nulo por ausência de solenidade e declaração pública obrigatória.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Excelente! (Art. 74, p.ú.). A vontade é inferida pelo conjunto fático e atos sociais do cidadão no novo local (ex: transferiu a escola dos filhos, abriu conta bancária).')">B) Resultará do próprio fato da mudança, conjugado com as circunstâncias indicativas externas.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O domicílio é situação verificável incidentalmente, não exigindo ação autônoma declaratória apenas para este fim.')">C) Dependerá de prévia ação judicial declaratória proposta pelo interessado.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 07</div><div class="slide-title">Classificação Doutrinária</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Quais são as espécies fundamentais de domicílio existentes no ordenamento jurídico pátrio (Parte Geral) quando se toma por critério a sua origem e modo de formação?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Comercial e eletrônico são classificações específicas de ramos do processo ou tributário.')">A) Domicílio de moradia, domicílio comercial e domicílio estritamente eletrônico.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! A divisão matriz bifurca-se entre aquele estipulado por livre escolha (voluntário) e o imposto por força de lei (necessário).')">B) Domicílio voluntário (ou comum) e domicílio necessário (ou legal).</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Estas não são espécies de formação reconhecidas pela Teoria Geral do Código Civil.')">C) Domicílio provisório judicial, domicílio real e domicílio flutuante assistido.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 08</div><div class="slide-title">Rol do Domicílio Necessário</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Quem são os sujeitos de direito que ostentam, por mandamento imperativo do artigo 76 do Código Civil, domicílio necessário ou legal?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! O rol do artigo 76 é taxativo (numerus clausus) e abarca exatamente essas cinco figuras.')">A) O incapaz, o servidor público, o militar, o marinheiro e o preso.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Idosos asilados ou microempresários possuem liberdade de fixação (domicílio voluntário).')">B) O idoso asilado, o estudante de pós-graduação, o microempresário e o cônsul.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O menor emancipado adquire a capacidade plena, podendo escolher livremente seu domicílio.')">C) O menor emancipado, o insolvente civil, o estrangeiro e o analfabeto.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 09</div><div class="slide-title">O Domicílio do Incapaz</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Determina o texto legal que o incapaz possui domicílio necessário. Como é fixada a sua localização civil?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O internamento físico não anula ou altera a vinculação legal da representação (tutela/curatela).')">A) No exato endereço da sede da instituição de saúde ou asilo que preste sua assistência física.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Perfeito! Por força da relação de dependência, o art. 76, p.ú., determina que o incapaz segue o domicílio de seu representante ou assistente legal.')">B) No mesmo domicílio de seu representante ou assistente legal.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O local do parto/registro fixa a naturalidade, não acompanhando a dinâmica domiciliar do sujeito.')">C) No local do nascimento do indivíduo, constante em seu primeiro registro civil.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 10</div><div class="slide-title">O Servidor Público</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Qual constitui o domicílio necessário ou legal estabelecido de forma cogente para o servidor público?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Um servidor estadual lotado no interior não possui domicílio automático na capital.')">A) A capital do ente federado (Estado ou União) ao qual o órgão pertence.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Exatamente! O interesse da Administração dita que o funcionário deve ser encontrado onde desempenha permanentemente suas atribuições funcionais.')">B) O lugar em que exercer permanentemente as suas funções públicas.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A liberdade de escolha é mitigada. Se ele trabalha em Campo Grande de forma fixa, a lei fixa ali seu domicílio necessário.')">C) Qualquer localidade de livre escolha do funcionário, contanto que situada dentro do mesmo Estado-membro.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 11</div><div class="slide-title">Militares e Forças Armadas</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Onde se fixa o domicílio legal do militar pertencente aos quadros das Forças Armadas (Exército, Marinha ou Aeronáutica)?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Ministério da Defesa é o órgão administrativo central, não sendo o domicílio de toda a tropa.')">A) No Ministério da Defesa, centralizado na capital federal da República.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! A lei divide: regra geral (onde servir) e a regra específica para Marinha e Aeronáutica (sede do comando imediatamente subordinado).')">B) Onde servir, ou, sendo da Marinha ou da Aeronáutica, a sede do comando a que se encontrar imediatamente subordinado.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A inscrição do alistamento obrigatório não gera vínculo permanente para a carreira militar.')">C) No município onde o recruta realizou sua primeira inscrição para o alistamento.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 12</div><div class="slide-title">O Domicílio do Preso</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Qual é o domicílio necessário atribuído ao recluso (preso), conforme determinação expressa das normas gerais do Código Civil?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O local do crime fixa a competência penal de julgamento, não o domicílio civil futuro.')">A) O foro da comarca onde ocorreu a consumação do ato criminoso.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Perfeito! O preso sob condenação tem por domicílio necessário o exato estabelecimento prisional (ou comarca respectiva) onde cumpre a sanção corporal.')">B) O lugar em que o indivíduo cumprir a respectiva sentença condenatória.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A prisão extingue a eficácia residencial do local onde ele vivia com a família antes do cárcere.')">C) A última residência livre de que o indivíduo desfrutava com seus familiares antes do cárcere.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 13</div><div class="slide-title">O Agente Diplomático</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">O agente diplomático brasileiro que, citado no estrangeiro, alegar imunidade ou extraterritorialidade sem designar onde tem o seu domicílio, poderá ser demandado em qual foro?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Distrito Federal só será aplicado de modo sucessivo (subsidiário).')">A) No Distrito Federal, de modo exclusivo, primário e absoluto.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Exatamente! Art. 77 do CC. Essa regra (último ponto ou DF) impede que o diplomata crie um vácuo de responsabilização processual em solo brasileiro.')">B) No último ponto do território brasileiro onde o teve, ou, se não o teve, no Distrito Federal.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O foro do autor é exceção apenas em matérias específicas (alimentos, consumidor), não sendo a regra aqui.')">C) No foro de domicílio civil do autor da demanda judicial proposta contra o diplomata.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 14</div><div class="slide-title">PJ e a Omissão Estatutária</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">No âmbito das pessoas jurídicas de direito privado, onde se considerará fixado o seu domicílio caso o contrato social ou estatuto seja omisso?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A Junta Comercial apenas guarda o registro formal. O domicílio rege-se pela atividade diretiva real.')">A) Na capital do Estado em que os atos constitutivos tenham sido arquivados na Junta Comercial.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! (Art. 75, IV). Na omissão do documento, prevalece o critério real: o local onde opera a administração/diretoria (cabeça pensante) da empresa.')">B) O lugar onde funcionar a diretoria e administração, ou onde estabelecer a sua sede.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Há rigorosa separação patrimonial; o domicílio pessoal do sócio majoritário não é o da empresa.')">C) O domicílio particular do sócio que detiver a maioria absoluta das quotas de capital social.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 15</div><div class="slide-title">PJ e Múltiplas Filiais</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Se uma sociedade empresária de grande porte possuir múltiplos estabelecimentos (filiais) espalhados por diversas cidades, qual será o seu domicílio?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A matriz não detém o monopólio domiciliar das obrigações geradas exclusivamente por suas filiais.')">A) Unicamente a agência matriz descrita no ato de constituição inicial da sociedade.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Gabarito! O § 1º do art. 75 descentraliza o foro. Cada filial responde juridicamente no seu próprio município pelas obrigações que ali contrair.')">B) Cada um dos estabelecimentos será considerado domicílio para os atos nele praticados.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Direito não outorga o privilégio injustificado de litigar sempre na capital federal para empresas comuns.')">C) Nenhuma das filiais, aplicando-se de forma compulsória o foro da comarca da capital federal.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 16</div><div class="slide-title">Domicílio de Eleição</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">O que se entende tecnicamente por domicílio de eleição (ou foro contratual) no cenário do Direito das Obrigações?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Esta definição remete ao "domicílio eleitoral" regulado pelo Tribunal Superior Eleitoral.')">A) O local onde o cidadão está cadastrado perante a Justiça Eleitoral para o exercício do voto.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! O art. 78 do CC faculta às partes o exercício da autonomia privada para elegerem por escrito um foro para dirimir as pendências do contrato.')">B) O local estipulado livremente pelas partes contratantes para ali cumprirem as obrigações e dirimirem litígios do negócio.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A competência em ações coletivas (ex: meio ambiente) é de ordem pública e não se sujeita à eleição de foro privada.')">C) A localidade fixada pelo magistrado para a tramitação de ações civis públicas ambientais.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 17</div><div class="slide-title">PJ de Direito Público</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">De acordo com as regras explícitas do artigo 75 do Código Civil brasileiro, qual é o domicílio legal estabelecido para os Estados-membros da Federação e para os Municípios?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Gabarito perfeito! Aplicação literal dos incisos II e III do art. 75 do Código Civil, determinando a sede de comando político e administrativo de cada ente.')">A) Dos Estados, as respectivas capitais; e dos Municípios, o lugar onde funcione a administração municipal.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Distrito Federal é o domicílio exclusivo da União (Art. 75, I), respeitando-se a autonomia dos demais entes.')">B) De ambos os entes, o Distrito Federal, em razão da centralidade federativa e da repartição de competências da União.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O domicílio legal serve justamente para dar segurança jurídica, impedindo a escolha aleatória de qualquer repartição.')">C) De qualquer repartição pública estadual ou municipal escolhida discricionariamente pelo cidadão que propõe a demanda.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 18</div><div class="slide-title">Extinção do Domicílio?</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Um indivíduo perde internamente o ânimo de continuar habitando em sua cidade, mas mantém intacta sua moradia física naquele local, sem se mudar de fato. Houve modificação do domicílio?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O elemento psíquico interno isolado não tem o poder de desfazer o status jurídico externo sem materialização fática.')">A) Sim, uma vez que o ânimo constitui elemento psíquico soberano para a extinção de foro.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! A mudança civil exige os dois pilares. A perda do *animus* sem a mutação material da residência (*corpus*) não extingue o domicílio anterior (Art. 74).')">B) Não, visto que a alteração do elemento subjetivo (ânimo) isolada, sem transferência real, é inábil para mudar o domicílio.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O ordenamento civil repudia a criação de um "vácuo" domiciliar fundado apenas em desejo interno.')">C) Sim, operando-se a extinção imediata do foro e transformando o sujeito em um indivíduo "sem domicílio".</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 19</div><div class="slide-title">O Marinheiro Civil</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">Onde se localiza o domicílio necessário (legal) do marinheiro civil que trabalha embarcado ativamente em navio da marinha mercante?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Exatamente! A lei utiliza um porto firme e oficial como âncora jurídica. O domicílio acompanha o local de registro (matrícula) oficial do navio.')">A) No porto onde o navio respectivo estiver matriculado.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Direito Civil não transfere todas as relações processuais do trabalhador para o Distrito Federal sem causa específica.')">B) Na sede da capital da República (Brasília), por se tratar de atividade em águas federais.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A residência da família é domicílio voluntário, mas a regra do domicílio legal/necessário impõe a vinculação ao navio.')">C) No exato endereço em que reside a sua família ou cônjuge em solo firme.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide pratica">
+    <div class="slide-header"><div class="slide-num">Questão 20</div><div class="slide-title">Abuso de Eleição de Foro</div><div class="title-line"></div></div>
+    <div class="questao-box">
+        <div class="q-enunciado">O domicílio de eleição, imposto em uma cláusula pré-impressa de um contrato de adesão regido pelo Código de Defesa do Consumidor, possui validade absoluta e inquestionável?</div>
+        <div class="q-opcoes">
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Princípios clássicos como a força obrigatória sofrem limitação (relativização) pelas normas de ordem pública do consumidor.')">A) Sim, devido aos princípios da autonomia privada e da força obrigatória dos contratos assinados.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Gabarito! (Jurisprudência/CPC). Cláusulas que inviabilizam ou dificultam gravemente a defesa do consumidor em comarcas distantes são nulas por abusividade.')">B) Não. O foro de eleição em contratos de adesão pode ser declarado nulo pelo juiz se demonstrada sua abusividade.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. A assinatura de testemunhas não convalida nulidades materiais por abusividade no foro.')">C) Sim, contanto que o instrumento contratual possua reconhecimento de firma e duas testemunhas.</button>
+        </div>
+        <div class="q-feedback"></div>
+    </div>
+</div>
+
+<div class="slide capa">
+    <div class="capa-inner">
+        <div class="capa-title">Gabarito Finalizado!</div>
+        <div class="capa-sub">Teoria Geral do Domicílio (Art. 70 ao 78)</div>
+        <div class="badge" style="margin-top:20px;">MAGSUL - Prof. Adriano Március 2026</div>
+    </div>
+</div>
+
+<div id="nav">
+    <button class="nav-btn" onclick="prevSlide()" title="Anterior">❮</button>
+    <span id="slide-counter">1 / 22</span>
+    <button class="nav-btn" onclick="nextSlide()" title="Próximo">❯</button>
+</div>
+
+<script>
+let current = 0;
+const slidesList = document.querySelectorAll(".slide");
+const totalSlides = slidesList.length;
+const counter = document.getElementById("slide-counter");
+const progressBar = document.getElementById("progress-bar");
+
+function showSlide(i) {
+    slidesList.forEach(s => s.classList.remove("active"));
+    slidesList[i].classList.add("active");
+    current = i;
+    counter.textContent = (current + 1) + " / " + totalSlides;
+    progressBar.style.width = ((current + 1) / totalSlides * 100) + "%";
+}
+
+function nextSlide() { if (current < totalSlides - 1) showSlide(current + 1); }
+function prevSlide() { if (current > 0) showSlide(current - 1); }
+
+function responder(btn, tipo, feedback) {
+    const box = btn.closest('.questao-box');
+    if (box.dataset.respondido) return;
+    
+    box.dataset.respondido = "1";
+    btn.classList.add(tipo);
+    
+    const fbDiv = box.querySelector('.q-feedback');
+    fbDiv.textContent = feedback;
+    fbDiv.className = 'q-feedback ' + tipo;
+    fbDiv.style.display = 'block';
+}
+
+// Suporte para Clicker / Teclado
+document.addEventListener("keydown", e => {
+    switch(e.key){
+        case "ArrowRight": case "PageDown": case " ": case "Enter": nextSlide(); break;
+        case "ArrowLeft": case "PageUp": case "Backspace": prevSlide(); break;
+    }
+});
+
+// Efeito Visual Cursor
+const cur = document.getElementById("cursor");
+document.addEventListener("mousemove", e => {
+    cur.style.left = e.clientX - 7 + "px";
+    cur.style.top = e.clientY - 7 + "px";
+});
+document.addEventListener("mousedown", () => cur.classList.add("big"));
+document.addEventListener("mouseup", () => cur.classList.remove("big"));
+
+// Start
+window.onload = () => showSlide(0);
+</script>
+</body>
+</html>
